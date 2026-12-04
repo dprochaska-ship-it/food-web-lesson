@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Webs Interactive Lesson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap">
+<style>
+/* VOICE: friendly field-trip lesson for grade 6, short plain sentences.
+   IDEA: a nature trail — watch a stretch, stop at a trail station, do the task.
+   PICTURE: the video itself, then hands-on cards with the same cartoon animals.
+   COLOUR and TYPE: leaf green field, sunlight yellow accent, sky blue support; Nunito.
+   LAYOUT: green trail band with stations, video, activity card below; one column. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f8ef,#0f1912);--ink:light-dark(#1d2a22,#e8f1ea);--mut:light-dark(#566358,#a8b8ac);--card:light-dark(#ffffff,#18251c);--line:light-dark(#d8e3d3,#2c3d31);--leaf:#1f7a3f;--leaf2:light-dark(#e3f2e2,#1d3a26);--sun:#ffc93c;--sky:#2f74d0;--ok:#1f9d55;--bad:#d64545;--chip:light-dark(#ffffff,#f4f8ef);--chipink:#1d2a22}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--leaf);color:#fff;padding:clamp(18px,3vw,30px) max(4vw,16px) 0}
+.top .in{max-width:1000px;margin:auto}
+.top h1{font-size:clamp(28px,4.5vw,44px)}
+.top p{margin:6px 0 16px;color:#d9f0dc}
+.trail{display:flex;gap:8px;overflow-x:auto;padding-bottom:16px}
+.st{flex:1 0 150px;display:flex;gap:10px;align-items:center;text-align:left;background:rgba(255,255,255,.12);color:#fff;border:2px solid transparent;border-radius:14px;padding:10px 12px;min-height:56px}
+.st b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);font-weight:900}
+.st span{font-size:14px;font-weight:700;line-height:1.2}
+.st.on{border-color:var(--sun);background:rgba(255,255,255,.2)}
+.st.done b{background:var(--sun);color:#1d2a22}
+</style>
+
+
+<style>
+main{max-width:1000px;margin:auto;padding:20px max(4vw,16px) 60px;display:grid;gap:20px}
+.vid{position:relative;border-radius:20px;overflow:hidden;background:#10331c;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.vid video{width:100%;aspect-ratio:16/9;display:block;background:#000}
+.vid .cover{bottom:64px}
+.cover{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,30,15,.55)}
+.cover[hidden]{display:none}
+.big{display:inline-flex;align-items:center;gap:10px;background:var(--sun);color:#1d2a22;border:0;border-radius:999px;padding:14px 26px;font-weight:900;font-size:clamp(17px,2.4vw,22px);min-height:48px;box-shadow:0 4px 0 #c99712}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 #c99712}
+.ctl{display:flex;gap:12px;align-items:center;padding:10px 14px;background:#10331c;height:64px}
+.ctl button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1d2a22;font-weight:900;font-size:16px}
+.prog{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--sun)}
+.vid:fullscreen{border-radius:0;display:flex;flex-direction:column;justify-content:center}.vid:fullscreen video{flex:1;min-height:0;aspect-ratio:auto}
+.top .st:disabled{opacity:.45;cursor:not-allowed}
+.acthead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start}
+#watch[hidden],#act[hidden]{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.ghost{background:none;border:2px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:800;min-height:44px}
+.score{font-weight:800;color:var(--mut)}
+</style>
+<main>
+<section id="watch">
+<div class="vid" id="vid">
+<video id="v" src="lesson.mp4" playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>
+<div class="cover" id="cover"><button class="big" id="coverBtn">▶ Start Part 1</button></div>
+<div class="ctl"><button id="pp" aria-label="Play">▶</button><div class="prog" aria-hidden="true"><i id="pg"></i></div><button id="fs" aria-label="Full screen">⛶</button></div>
+</div>
+<p class="score" id="where">Part 1 of 5</p>
+</section>
+
+<style>
+.act{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px)}
+.act .k{font-size:14px;font-weight:800;color:var(--leaf);margin-bottom:4px}
+:root[data-theme=dark] .act .k{color:#7fd19a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .act .k{color:#7fd19a}}
+.act h2{font-size:clamp(23px,3vw,30px);margin-bottom:6px}
+.act .help{color:var(--mut);margin:0 0 16px}
+.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:74px;padding:12px;border:2px dashed var(--line);border-radius:16px;margin-bottom:16px}
+.pool:empty::before{content:"All cards placed!";color:var(--mut);align-self:center;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--chip);color:var(--chipink);border:2px solid #c9d6c4;border-radius:14px;padding:6px 12px 6px 6px;font-weight:800;font-size:16px;min-height:48px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 2px 0 #c9d6c4}
+.chip.txt{padding:8px 14px;max-width:100%;text-align:left;line-height:1.25}
+.chip img{width:44px;height:44px;pointer-events:none;-webkit-user-drag:none}
+.chip.sel{border-color:var(--sky);box-shadow:0 0 0 3px rgba(47,116,208,.35)}
+.chip.ok{border-color:var(--ok);background:#e6f7ec}
+.chip.bad{border-color:var(--bad);background:#fdeaea;animation:shake .35s}
+.chip.dragging{opacity:.35}
+.ghostchip{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.zones{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.zone{border:2px solid var(--line);border-radius:16px;padding:10px;min-height:120px;display:flex;flex-direction:column;gap:8px;background:var(--leaf2)}
+.zone h3{font-size:19px}.zone small{display:block;font-weight:700;color:var(--mut);font-size:14px}
+.zone .drop{display:flex;flex-wrap:wrap;gap:8px;flex:1;align-content:flex-start;min-height:56px}
+.zone.hot{border-color:var(--sky);border-style:dashed}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chain .zone{min-height:0;flex:1 1 160px;align-items:center}
+.chain .arr{font-size:34px;font-weight:900;color:var(--leaf)}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:10px;align-items:center}
+.row .term{font-weight:900;font-size:18px}
+.row .zone{min-height:62px;padding:6px}
+.row .zone .drop{min-height:44px}
+@media(max-width:600px){.row{grid-template-columns:1fr}.chain .arr{transform:rotate(90deg);width:100%;text-align:center}}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--chip);color:var(--chipink);border:2px solid #c9d6c4;border-radius:14px;padding:12px 16px;font-weight:800;min-height:52px}
+.opt img{width:56px;height:56px}
+.opt.ok{border-color:var(--ok);background:#e6f7ec}.opt.bad{border-color:var(--bad);background:#fdeaea}
+.opt.sel{border-color:var(--sky);box-shadow:0 0 0 3px rgba(47,116,208,.35)}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.picks .opt{flex-direction:column;justify-content:center;text-align:center}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.go{background:var(--leaf);color:#fff;border:0;border-radius:999px;padding:12px 24px;font-weight:900;min-height:48px}
+.go.sun{background:var(--sun);color:#1d2a22}
+.msg{font-weight:800}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.why{margin-top:12px;padding:12px 16px;border-radius:14px;background:var(--leaf2)}
+.fig{position:relative;border-radius:16px;overflow:hidden;border:2px solid var(--line);margin-bottom:16px;background:#fff}
+.fig img{display:block;width:100%}
+.badge{position:absolute;transform:translate(-50%,-50%);width:clamp(28px,5vw,42px);height:clamp(28px,5vw,42px);border-radius:50%;background:var(--sun);color:#1d2a22;font-weight:900;display:grid;place-items:center;border:3px solid #1d2a22;font-size:clamp(14px,2.2vw,20px)}
+.web svg{display:block;width:100%;height:auto;background:#fff}
+.web .lk{cursor:pointer}
+.web .lk:focus-visible line.v{stroke:var(--sky)}
+textarea{width:100%;min-height:110px;font:inherit;font-size:16px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.res{display:grid;gap:8px;margin:12px 0}
+.res div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;background:var(--leaf2);font-weight:800}
+.stars{font-size:40px;letter-spacing:4px;color:var(--sun)}
+</style>
+<section class="act" id="act" aria-live="polite" hidden></section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const I=n=>`<img src="${n}.png" alt="" draggable="false">`;
+const PARTS=[
+ {name:'Who eats what?',s:0,e:37.8,acts:[
+  {type:'sort',title:'Sort the living things',help:'Drag each card into the right group. You can also tap a card, then tap a group.',
+   zones:[{k:'p',name:'Producer',sub:'makes its own food'},{k:'h',name:'Herbivore',sub:'eats plants'},{k:'c',name:'Carnivore',sub:'eats other animals'}],
+   chips:[['grass','grass','p'],['tree','tree','p'],['bush','berry bush','p'],['rabbit','rabbit','h'],['grasshopper','grasshopper','h'],['fox','fox','c'],['owl','owl','c']],
+   why:'Producers make food from sunlight. Herbivores eat plants. Carnivores eat other animals.'},
+  {type:'chain',title:'Build the food chain',help:'Put the cards in order. The arrows show where the energy goes.',
+   chips:[['fox','fox',2],['grass','grass',0],['rabbit','rabbit',1]],
+   why:'Energy goes from the grass to the rabbit, then from the rabbit to the fox.'},
+  {type:'mcq',title:'What does an arrow in a food chain show?',
+   opts:['Where the energy goes','Which animal is bigger','Where the animal lives'],ans:0,
+   why:'The arrow points to the eater. It shows where the energy goes.'}]},
+ {name:'Decomposers',s:37.8,e:49.8,acts:[
+  {type:'pick',title:'Tap all the decomposers',help:'There is more than one! Then press Check.',
+   items:[['mushroom','fungi',1],['rabbit','rabbit',0],['worm','worm',1],['grass','grass',0],['bacteria','bacteria',1],['fox','fox',0]],
+   why:'Fungi, worms and bacteria are decomposers. They break down dead things.'},
+  {type:'mcq',title:'What do decomposers put back into the soil?',
+   opts:['Nutrients','Sunlight','Rocks'],ans:0,
+   why:'Decomposers break down dead plants and animals. This puts nutrients back into the soil for plants.'}]},
+ {name:'Food web',s:49.8,e:64.8,acts:[
+  {type:'web',title:'Fix the arrows',help:'Some arrows point the wrong way. Tap an arrow to turn it around. Arrows point to the eater.',
+   why:'Every arrow points from the food to the eater: grass → rabbit, rabbit → fox, and so on.'}]},
+ {name:'Breathing',s:64.8,e:106.8,acts:[
+  {type:'sort',layout:'grid',title:'Gases in and out',help:'Put one gas card in each box.',
+   zones:[{k:'co2',name:'Plants take in',sub:'photosynthesis',cap:1},{k:'o2',name:'Plants give out',sub:'photosynthesis',cap:1},{k:'o2',name:'Animals breathe in',sub:'respiration',cap:1},{k:'co2',name:'Animals breathe out',sub:'respiration',cap:1}],
+   chips:[['co2','CO₂ carbon dioxide','co2'],['o2','O₂ oxygen','o2'],['o2','O₂ oxygen','o2'],['co2','CO₂ carbon dioxide','co2']],
+   why:'Photosynthesis: CO₂ in, O₂ out. Respiration: O₂ in, CO₂ out. They are opposites!'},
+  {type:'match',title:'Match the words',help:'Drag each meaning next to the right word.',
+   rows:[['photo','Photosynthesis'],['resp','Respiration'],['carbon','Carbon'],['co2','Carbon dioxide']],
+   chips:[['Plants use sunlight and CO₂ to make food','photo'],['Living things use oxygen to get energy from food','resp'],['It is in every living thing','carbon'],['A gas in the air (CO₂)','co2']],
+   why:'Photosynthesis makes food. Respiration releases energy. Carbon dioxide is a gas made with carbon.'}]},
+ {name:'Carbon cycle',s:106.8,e:158,acts:[
+  {type:'label',title:'Label the carbon cycle',help:'Drag each word to the number on the picture.',
+   spots:[[18.3,34.5],[29.8,66.7],[42,89.3],[30.2,39.9],[78.6,42.9]],
+   chips:[['photosynthesis',0],['eating',1],['dead things & waste',2],['respiration',3],['burning fuels',4]],
+   why:'1 photosynthesis, 2 eating, 3 dead things & waste, 4 respiration, 5 burning fuels.'},
+  {type:'match',title:'Match the examples',help:'These living things were not in the video. Can you sort them?',
+   rows:[['p','Producer'],['h','Herbivore'],['c','Carnivore'],['d','Decomposer']],
+   chips:[['🌻 sunflower','p'],['🐄 cow','h'],['🦅 eagle','c'],['🍞 mould on old bread','d']],
+   why:'Sunflower = producer, cow = herbivore, eagle = carnivore, mould = decomposer (a fungus).'},
+  {type:'reflect',title:'How are YOU connected to a tree?',help:'Write one or two sentences. Use the words oxygen or carbon dioxide.',
+   example:'I breathe in oxygen that the tree gives out. I breathe out carbon dioxide, and the tree takes it in to make food.'}]}
+];
+const WEB={nodes:{grass:[150,430],bush:[640,430],grasshopper:[120,265],rabbit:[400,285],bird:[200,95],fox:[650,150],owl:[420,70]},
+ links:[['grass','grasshopper',0],['grass','rabbit',1],['bush','rabbit',0],['grasshopper','bird',1],['rabbit','fox',0],['rabbit','owl',1],['bird','owl',0]]};
+
+const v=$('#v'),act=$('#act');
+let part=0,ai=-1,segEnd=null,first={},tried=false,unlocked=0,resume=0,wrongs=0;
+const done=new Set();
+const key=()=>part+'-'+ai;
+
+function trail(){
+ $('#where').textContent=`Part ${part+1} of 5 · ${PARTS[part].name}`;
+}
+function playPart(i,back){
+ part=i;ai=-1;resume=back||0;trail();
+ $('#watch').hidden=false;act.hidden=true;$('#cover').hidden=true;
+ v.currentTime=PARTS[i].s;segEnd=PARTS[i].e;play();
+ scrollTo({top:0,behavior:'smooth'});
+}
+function play(){const p=v.play();if(p)p.catch(()=>{$('#pp').textContent='▶'})}
+function tick(){
+ if(segEnd!=null){const P=PARTS[part];$('#pg').style.width=Math.min(100,Math.max(0,(v.currentTime-P.s)/(P.e-P.s)*100))+'%'}
+ if(segEnd!=null&&v.currentTime>=segEnd-0.05){v.pause();segEnd=null;openTask()}
+ requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+v.addEventListener('ended',()=>{if(segEnd!=null){segEnd=null;openTask()}});
+function openTask(){segEnd=null;v.pause();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#watch').hidden=true;act.hidden=false;ai=resume;render();scrollTo({top:0,behavior:'smooth'})}
+
+function render(){
+ tried=false;const A=PARTS[part].acts[ai];const n=PARTS[part].acts.length;
+ wrongs=0;let h=`<div class="acthead"><div class="k">Station ${part+1} · Task ${ai+1} of ${n}</div><button class="ghost" id="rewatch">↺ Watch Part ${part+1} again</button></div><h2>${A.title}</h2>${A.help?`<p class="help">${A.help}</p>`:''}`;
+ const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+ if(A.type==='sort'){
+  h+=`<div class="pool" data-pool>${shuffle(A.chips).map(c=>`<button class="chip" data-k="${c[2]}">${I(c[0])}${c[1]}</button>`).join('')}</div>`;
+  h+=`<div class="zones" ${A.layout==='grid'?'style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))"':''}>${A.zones.map(z=>`<div class="zone" tabindex="0" role="button" data-k="${z.k}" data-cap="${z.cap||99}"><h3>${z.name}<small>${z.sub}</small></h3><div class="drop"></div></div>`).join('')}</div>`;
+ }else if(A.type==='chain'){
+  h+=`<div class="pool" data-pool>${A.chips.map(c=>`<button class="chip" data-k="${c[2]}">${I(c[0])}${c[1]}</button>`).join('')}</div>`;
+  h+=`<div class="chain">${[0,1,2].map(i=>`${i?'<span class="arr" aria-hidden="true">→</span>':''}<div class="zone" tabindex="0" role="button" data-k="${i}" data-cap="1"><small>${i===0?'producer':i===1?'herbivore':'carnivore'}</small><div class="drop"></div></div>`).join('')}</div>`;
+ }else if(A.type==='match'||A.type==='label'){
+  if(A.type==='label')h+=`<div class="fig"><img src="cycle.jpg" alt="Carbon cycle picture with numbered arrows">${A.spots.map((s,i)=>`<span class="badge" style="left:${s[0]}%;top:${s[1]}%">${i+1}</span>`).join('')}</div>`;
+  const chips=A.type==='label'?A.chips.map(c=>[c[0],c[1]]):A.chips;
+  const rows=A.type==='label'?A.spots.map((s,i)=>[i,'Arrow '+(i+1)]):A.rows;
+  h+=`<div class="pool" data-pool>${shuffle(chips).map(c=>`<button class="chip txt" data-k="${c[1]}">${c[0]}</button>`).join('')}</div>`;
+  h+=`<div class="rows">${rows.map(r=>`<div class="row"><span class="term">${r[1]}</span><div class="zone" tabindex="0" role="button" data-k="${r[0]}" data-cap="1"><div class="drop"></div></div></div>`).join('')}</div>`;
+ }else if(A.type==='mcq'){
+  h+=`<div class="opts">${A.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+ }else if(A.type==='pick'){
+  h+=`<div class="picks">${A.items.map(it=>`<button class="opt" aria-pressed="false" data-k="${it[2]}">${I(it[0])}${it[1]}</button>`).join('')}</div>`;
+ }else if(A.type==='web'){
+  h+=`<div class="fig web"><svg viewBox="0 0 780 520" id="websvg" role="group" aria-label="Food web"></svg></div>`;
+ }else if(A.type==='reflect'){
+  h+=`<textarea id="refl" placeholder="I am connected to a tree because..."></textarea>`;
+ }
+ const checkable=!['mcq','reflect'].includes(A.type);
+ h+=`<div class="foot">${checkable?'<button class="go" id="check">Check</button>':''}${A.type==='reflect'?'<button class="go" id="ex">Show an example answer</button>':''}<span class="msg" id="msg"></span></div><div id="after"></div>`;
+ act.innerHTML=h;
+ if(A.type==='web')drawWeb();
+ if(A.type==='reflect')$('#ex').onclick=()=>{$('#after').innerHTML=`<div class="why"><b>Example:</b> ${A.example}</div>`;next(true)};
+}
+
+/* ---- web ---- */
+let webDir=[];
+function drawWeb(){
+ webDir=WEB.links.map(l=>l[2]);paintWeb();
+}
+function paintWeb(marks){
+ const N=WEB.nodes,s=$('#websvg');let h=`<defs>${['#24303f','#1f9d55','#d64545'].map((c,i)=>`<marker id="m${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}</defs>`;
+ WEB.links.forEach((l,i)=>{
+  let [a,b]=webDir[i]?[l[1],l[0]]:[l[0],l[1]];
+  const A=N[a],B=N[b],dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy);
+  const x1=A[0]+dx/L*62,y1=A[1]+dy/L*62,x2=B[0]-dx/L*66,y2=B[1]-dy/L*66;
+  const m=marks?(marks[i]?1:2):0,col=['#24303f','#1f9d55','#d64545'][m];
+  h+=`<g class="lk" tabindex="0" role="button" aria-label="Arrow from ${a} to ${b}. Press to turn around." data-i="${i}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="34"/><line class="v" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="6" stroke-linecap="round" marker-end="url(#m${m})"/></g>`;
+ });
+ for(const[k,p]of Object.entries(N))h+=`<image href="${k}.png" x="${p[0]-48}" y="${p[1]-52}" width="96" height="96"/><text x="${p[0]}" y="${p[1]+66}" text-anchor="middle" font-family="Nunito,system-ui,sans-serif" font-weight="800" font-size="20" fill="#1d2a22" stroke="#fff" stroke-width="5" paint-order="stroke">${k==='bush'?'berry bush':k}</text>`;
+ s.innerHTML=h;
+}
+act.addEventListener('click',e=>{
+ const g=e.target.closest('.lk');if(!g)return;
+ const i=+g.dataset.i;webDir[i]=webDir[i]?0:1;paintWeb();$('#msg').textContent='';
+ act.querySelector(`.lk[data-i="${i}"]`)?.focus();
+});
+act.addEventListener('keydown',e=>{
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.lk,.zone')){e.preventDefault();e.target.click()}
+});
+
+/* ---- drag & tap ---- */
+let sel=null,drag=null,noClick=false;
+function clearMarks(){act.querySelectorAll('.chip.ok,.chip.bad').forEach(c=>c.classList.remove('ok','bad'));$('#msg')&&($('#msg').textContent='')}
+function place(chip,zone){
+ if(!zone)return;
+ const drop=zone.matches('[data-pool]')?zone:zone.querySelector('.drop');
+ if(zone.dataset.cap==='1'){const old=drop.querySelector('.chip');if(old&&old!==chip)act.querySelector('[data-pool]').appendChild(old)}
+ drop.appendChild(chip);chip.classList.remove('sel');sel=null;clearMarks();
+}
+act.addEventListener('dragstart',e=>e.preventDefault());
+act.addEventListener('pointerdown',e=>{
+ const c=e.target.closest('.chip');if(!c||act.classList.contains('locked'))return;
+ drag={c,x:e.clientX,y:e.clientY,g:null};
+});
+addEventListener('pointermove',e=>{
+ if(!drag)return;
+ if(!drag.g&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7){
+  drag.g=drag.c.cloneNode(true);drag.g.classList.add('ghostchip');document.body.appendChild(drag.g);drag.c.classList.add('dragging');
+ }
+ if(drag.g){e.preventDefault();drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';
+  act.querySelectorAll('.hot').forEach(z=>z.classList.remove('hot'));
+  const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('.zone');if(z)z.classList.add('hot')}
+},{passive:false});
+addEventListener('pointerup',e=>{
+ if(!drag)return;
+ if(drag.g){
+  drag.g.remove();drag.c.classList.remove('dragging');act.querySelectorAll('.hot').forEach(z=>z.classList.remove('hot'));
+  const t=document.elementFromPoint(e.clientX,e.clientY);const z=t&&t.closest('.zone,[data-pool]');
+  if(z&&act.contains(z))place(drag.c,z);
+  noClick=true;setTimeout(()=>noClick=false,0);
+ }
+ drag=null;
+});
+addEventListener('pointercancel',()=>{if(drag?.g){drag.g.remove();drag.c.classList.remove('dragging')}drag=null});
+act.addEventListener('click',e=>{
+ if(noClick)return;
+ const c=e.target.closest('.chip');
+ if(c){
+  if(sel===c){c.classList.remove('sel');sel=null;return}
+  if(sel&&c.closest('.zone')&&!sel.closest('.zone'))return place(sel,c.closest('.zone'));
+  sel?.classList.remove('sel');sel=c;c.classList.add('sel');return;
+ }
+ const z=e.target.closest('.zone,[data-pool]');if(z&&sel)place(sel,z);
+ const o=e.target.closest('.opt');if(o)optClick(o);
+ if(e.target.id==='check')check();
+ if(e.target.id==='show')showAnswer();
+ if(e.target.id==='next')advance();
+ if(e.target.id==='rewatch')playPart(part,ai);
+});
+
+function score(ok){const k=key();if(!(k in first))first[k]=ok}
+function finish(ok,A){
+ $('#msg').className='msg '+(ok?'ok':'bad');
+ if(ok){$('#msg').textContent=['Great job!','Well done!','Correct!','Super!'][Math.floor(Math.random()*4)];next()}
+}
+function next(skipWhy){
+ const A=PARTS[part].acts[ai];const last=ai===PARTS[part].acts.length-1;
+ const lbl=!last?'Next task →':part<4?`▶ Continue the video`:'See my results';
+ $('#after').innerHTML=(A.why&&!skipWhy?`<div class="why">${A.why}</div>`:'')+`<div class="foot"><button class="go sun" id="next">${lbl}</button></div>`;
+ act.querySelectorAll('#check,#show').forEach(b=>b.disabled=true);
+}
+function advance(){
+ const last=ai===PARTS[part].acts.length-1;
+ if(!last){ai++;render();scrollTo({top:0,behavior:'smooth'});return}
+ done.add(part);unlocked=Math.max(unlocked,part+1);
+ if(part<4)playPart(part+1);else results();
+}
+function wrongMsg(t){
+ $('#msg').className='msg bad';$('#msg').textContent=t;wrongs++;
+ if(wrongs>=2&&!$('#show'))$('#check').insertAdjacentHTML('afterend',' <button class="ghost" id="show">Show answer</button>');
+}
+function check(){
+ const A=PARTS[part].acts[ai];
+ if(A.type==='web'){
+  const marks=WEB.links.map((l,i)=>webDir[i]===0);
+  paintWeb(marks);const ok=marks.every(Boolean);score(ok);
+  ok?finish(true,A):wrongMsg(`${marks.filter(m=>!m).length} arrow(s) still point the wrong way.`);return;
+ }
+ if(A.type==='pick'){
+  let ok=true;act.querySelectorAll('.picks .opt').forEach(o=>{const on=o.classList.contains('sel'),r=o.dataset.k==='1';o.classList.remove('ok','bad');if(on)o.classList.add(r?'ok':'bad');if(on!==r)ok=false});
+  score(ok);ok?finish(true,A):wrongMsg('Not yet. Look again: which ones break down dead things?');return;
+ }
+ if(act.querySelector('[data-pool] .chip')){$('#msg').className='msg bad';$('#msg').textContent='Place all the cards first.';return}
+ let ok=true;
+ act.querySelectorAll('.zone .chip').forEach(c=>{const r=c.dataset.k===c.closest('.zone').dataset.k;c.classList.add(r?'ok':'bad');if(!r)ok=false});
+ score(ok);ok?finish(true,A):wrongMsg('Some cards are in the wrong place. Move the red ones.');
+}
+function showAnswer(){
+ const A=PARTS[part].acts[ai];score(false);
+ if(A.type==='web'){webDir=WEB.links.map(()=>0);paintWeb(WEB.links.map(()=>true))}
+ else if(A.type==='pick'){act.querySelectorAll('.picks .opt').forEach(o=>{o.classList.remove('bad','ok','sel');if(o.dataset.k==='1')o.classList.add('ok','sel')})}
+ else{
+  const chips=[...act.querySelectorAll('.chip')];chips.forEach(c=>act.querySelector('[data-pool]').appendChild(c));
+  chips.forEach(c=>{const z=[...act.querySelectorAll('.zone')].find(z=>z.dataset.k===c.dataset.k&&(z.dataset.cap!=='1'||!z.querySelector('.chip')));z.querySelector('.drop').appendChild(c);c.classList.add('ok')});
+ }
+ $('#msg').className='msg';$('#msg').textContent='Here is the answer.';next();
+}
+function optClick(o){
+ const A=PARTS[part].acts[ai];
+ if(A.type==='pick'){o.classList.toggle('sel');o.setAttribute('aria-pressed',o.classList.contains('sel'));o.classList.remove('ok','bad');$('#msg').textContent='';return}
+ if(A.type!=='mcq'||act.querySelector('.opt.ok'))return;
+ const r=+o.dataset.i===A.ans;score(r);
+ if(r){o.classList.add('ok');finish(true,A)}else{o.classList.add('bad');$('#msg').className='msg bad';$('#msg').textContent='Try again!'}
+}
+function results(){
+ trail();$('#watch').hidden=true;act.hidden=false;
+ const per=PARTS.map((p,i)=>{const ks=p.acts.map((a,j)=>i+'-'+j).filter(k=>k in first);return [p.name,ks.filter(k=>first[k]).length,ks.length]});
+ const got=per.reduce((s,p)=>s+p[1],0),tot=per.reduce((s,p)=>s+p[2],0);
+ const st=Math.round(got/Math.max(tot,1)*5);
+ act.innerHTML=`<div class="k">Finish</div><h2>You finished the trail!</h2><div class="stars" aria-label="${st} of 5 stars">${'★'.repeat(st)}${'☆'.repeat(5-st)}</div><p class="help">Right on the first try: <b>${got} of ${tot}</b> tasks.</p><div class="res">${per.map(p=>`<div><span>${p[0]}</span><span>${p[1]} / ${p[2]}</span></div>`).join('')}</div><div class="foot"><button class="go" id="again">Start again</button></div>`;
+ $('#again').onclick=()=>{first={};done.clear();part=0;unlocked=0;v.currentTime=0;act.hidden=true;$('#watch').hidden=false;$('#cover').hidden=false;$('#pg').style.width='0';trail();scrollTo({top:0,behavior:'smooth'})};
+}
+
+$('#coverBtn').onclick=()=>playPart(part);
+const pp=$('#pp');
+const toggle=()=>{if(segEnd==null)return;v.paused?play():v.pause()};
+pp.onclick=toggle;v.onclick=toggle;
+v.addEventListener('play',()=>{pp.textContent='❚❚';pp.setAttribute('aria-label','Pause')});
+v.addEventListener('pause',()=>{pp.textContent='▶';pp.setAttribute('aria-label','Play')});
+const fsb=$('#fs'),vid=$('#vid');
+if(!vid.requestFullscreen)fsb.hidden=true;
+fsb.onclick=()=>{(document.fullscreenElement?document.exitFullscreen():vid.requestFullscreen()).catch(()=>{})};
+trail();
+}
+</script>
+</body>
+</html>
